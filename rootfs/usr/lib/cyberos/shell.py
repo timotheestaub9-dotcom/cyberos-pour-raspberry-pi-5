@@ -28,7 +28,7 @@ APPS = [
     ("bt", "BLUETOOTH", "clavier, casque, manette", "bluetooth", ["cyber-net", "bluetooth"], "cyber-net"),
     ("deck", "COMMANDES", "un doigt, une commande", "deck", ["cyber-deck"], "cyber-deck"),
     ("sys", "MONITEUR", "CPU, RAM, process", "monitor", ["foot", "--app-id=cyber-sys", "-e", "btop"], "cyber-sys"),
-    ("files", "FICHIERS", "tes documents", "files", ["pcmanfm"], "pcmanfm"),
+    ("files", "FICHIERS", "tes documents", "files", ["env", "GTK_THEME=Adwaita:dark", "pcmanfm"], "pcmanfm"),
     ("set", "RÉGLAGES", "écran, clavier, son", "settings", ["cyber-settings"], "cyber-settings"),
 ]
 CHIPS = ["ip-publique", "scan-lan", "speedtest", "meteo", "matrix"]

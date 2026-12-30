@@ -148,8 +148,11 @@ class Out:
         self.key(code, mods, 0)
 
 
+LONG = 330      # appui long, en ms
+
+
 class Press:
-    __slots__ = ("key", "timer", "popup", "sel", "held", "done", "mods")
+    __slots__ = ("key", "timer", "popup", "sel", "held", "done", "mods", "t0")
 
     def __init__(self, key):
         self.key, self.timer, self.popup, self.sel = key, 0, None, -1
@@ -324,11 +327,11 @@ class Keyboard(Gtk.Window):
     def on_touch(self, _w, e):
         t, seq = e.touch.type, e.get_event_sequence()
         if t == Gdk.EventType.TOUCH_BEGIN:
-            return self.down(seq, e.touch.x, e.touch.y)
+            return self.down(seq, e.touch.x, e.touch.y, e.touch.time)
         if t == Gdk.EventType.TOUCH_UPDATE:
             return self.move(seq, e.touch.x, e.touch.y)
         if t == Gdk.EventType.TOUCH_END:
-            return self.up(seq)
+            return self.up(seq, e.touch.time)
         self.cancel(seq)
         return True
 
@@ -358,7 +361,7 @@ class Keyboard(Gtk.Window):
         self.out.tap(code, m | extra)
         self.after_key()
 
-    def down(self, seq, x, y):
+    def down(self, seq, x, y, t=0):
         k = self.hit(x, y)
         if not k:
             return True
@@ -367,6 +370,7 @@ class Keyboard(Gtk.Window):
             if not q.done and not q.held and not q.popup:
                 self.commit(q)
         p = self.press[seq] = Press(k)
+        p.t0 = t
         n = k[0]
         if n in MODS:
             now = time.monotonic()
@@ -383,7 +387,7 @@ class Keyboard(Gtk.Window):
             p.held, p.mods = code, self.modmask()
             self.out.key(code, p.mods, 1)      # l'appli gère elle-même la répétition
         elif n in VARIANTS:
-            p.timer = GLib.timeout_add(330, self.long_press, p)
+            p.timer = GLib.timeout_add(LONG, self.long_press, p)
         self.area.queue_draw()
         return True
 
@@ -406,9 +410,11 @@ class Keyboard(Gtk.Window):
                 self.area.queue_draw()
         return True
 
-    def up(self, seq):
+    def up(self, seq, t=0):
         p = self.press.pop(seq, None)
         if p:
+            if p.popup and p.t0 and t - p.t0 < LONG:
+                p.popup = None      # deck ralenti : la bulle est sortie, mais le doigt n'est pas resté
             self.commit(p)
         self.area.queue_draw()
         return True

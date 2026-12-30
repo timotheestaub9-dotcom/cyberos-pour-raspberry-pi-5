@@ -16,7 +16,7 @@ class Deck(AppWindow):
             cats.setdefault(c.cat, []).append(c)
         for cat, items in cats.items():
             self.page(cat, cat, self.grid(items))
-        self.page("+", "＋ Ajouter", self.form())
+        self.page("+", "+ Ajouter", self.form())
 
     def grid(self, items):
         f = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=True, column_spacing=10, row_spacing=10,

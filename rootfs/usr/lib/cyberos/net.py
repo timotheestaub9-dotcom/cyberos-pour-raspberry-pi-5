@@ -40,7 +40,7 @@ def eth_profile(dev):
 class Net(AppWindow):
     def __init__(self):
         super().__init__("cyber-net", "RÉSEAU")
-        self.page("wifi", "Wi-Fi", self.wifi_ui(), self.wifi_scan)
+        self.page("wifi", "Wi-Fi", self.wifi_ui(), lambda: self.wifi_scan(False))
         self.page("ethernet", "Ethernet", self.eth_ui(), self.eth_load)
         self.page("partage", "Partage", self.share_ui(), self.share_load)
         self.page("bluetooth", "Bluetooth", self.bt_ui(), self.bt_load)
@@ -70,8 +70,10 @@ class Net(AppWindow):
            lambda _: GLib.timeout_add(2500, lambda: (self.wifi_scan(), False)[1]))
         return False
 
-    def wifi_scan(self):
+    def wifi_scan(self, force=True):
         self.say(self.w_msg, None, "Recherche des réseaux…")
+        for r in self._revs(self.w_list) if force else ():
+            r.set_reveal_child(False)
 
         def work():
             on = sysinfo.nm("radio", "wifi")
@@ -95,6 +97,8 @@ class Net(AppWindow):
             self._quiet = True
             self.w_sw.set_active(on)
             self._quiet = False
+            if any(r.get_reveal_child() for r in self._revs(self.w_list)):
+                return self.say(self.w_msg, None, "")   # un mot de passe est peut-être en train d'être tapé
             for c in self.w_list.get_children():
                 c.destroy()
             for n in nets:
@@ -244,8 +248,9 @@ class Net(AppWindow):
                 return self.e_info.set_text("Aucun port Ethernet détecté." if r is None else str(r))
             self.dev, i, speed, carrier, conf = r
             one = lambda k: ", ".join(x for x in i.get(k, []) if x) or "—"  # noqa: E731
+            debit = f", {speed} Mbit/s" if (speed or "").isdigit() else ""
             self.e_info.set_text(
-                (f"Câble branché, {speed} Mbit/s" if carrier else "Pas de câble branché") +
+                ("Câble branché" + debit if carrier else "Pas de câble branché") +
                 f"\nPort         {self.dev}   ({one('GENERAL.HWADDR')})"
                 f"\nAdresse      {one('IP4.ADDRESS')}\nPasserelle   {one('IP4.GATEWAY')}\nDNS          {one('IP4.DNS')}")
             m = conf.get("ipv4.method", "auto")
