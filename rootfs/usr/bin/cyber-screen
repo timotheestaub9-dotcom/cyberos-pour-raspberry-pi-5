@@ -1,0 +1,33 @@
+#!/bin/bash
+# cyber-screen apply|idle|off : orientation + tactile, mise en veille, extinction immédiate
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/cyberos/settings.json"
+get() { jq -r --arg d "$2" ".$1 // \$d" "$conf" 2>/dev/null || echo "$2"; }
+
+apply() {
+  local out; out=$(wlr-randr --json | jq -r '[.[].name] | (map(select(startswith("DSI")))[0] // empty)')
+  local rc="$HOME/.config/labwc/rc.xml"
+  if [ -n "$out" ]; then
+    wlr-randr --output "$out" --transform "$(get transform 270)" --scale "$(get scale 1.5)"
+  else
+    out=$(wlr-randr --json | jq -r '.[0].name // empty')      # HDMI seul : on ne tourne rien
+  fi
+  [ -n "$out" ] || return
+  # le tactile doit suivre la dalle quand elle tourne
+  sed "s/@OUTPUT@/$out/" /usr/share/cyberos/labwc-rc.xml > "$rc.new"
+  if cmp -s "$rc.new" "$rc"; then rm "$rc.new"; else mv "$rc.new" "$rc"; labwc --reconfigure; fi
+}
+stop_idle() { pkill -u "$(id -u)" -x swayidle; }
+idle() {
+  stop_idle
+  local m; m=$(get sleep_min 10)
+  [ "$m" -gt 0 ] || return 0
+  setsid -f swayidle -w timeout $((m * 60)) "wlopm --off '*'" resume "wlopm --on '*'" >/dev/null 2>&1
+}
+off() {
+  stop_idle
+  setsid -f swayidle -w timeout 1 "wlopm --off '*'" resume "wlopm --on '*'; cyber-screen idle" >/dev/null 2>&1
+}
+case "$1" in
+  apply|idle|off) "$1" ;;
+  *) echo "usage: cyber-screen apply|idle|off" >&2; exit 2 ;;
+esac

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Démarre le bureau CyberOS sur l'écran.
+export XDG_CURRENT_DESKTOP=labwc:wlroots XDG_SESSION_TYPE=wayland MOZ_ENABLE_WAYLAND=1
+XKB_DEFAULT_LAYOUT=$(. /etc/default/keyboard; echo "${XKBLAYOUT:-fr}")
+export XKB_DEFAULT_LAYOUT XCURSOR_SIZE=24 _JAVA_AWT_WM_NONREPARENTING=1
+export PATH="$HOME/.local/bin:$PATH" USE_BUILTIN_RIPGREP=0 EDITOR=nano
+cd "$HOME" || exit
+mkdir -p ~/.config/labwc ~/.cache
+[ -f ~/.config/labwc/rc.xml ] || sed 's/@OUTPUT@/DSI-1/' /usr/share/cyberos/labwc-rc.xml > ~/.config/labwc/rc.xml
+exec labwc -s /usr/lib/cyberos/autostart > ~/.cache/cyberos.log 2>&1

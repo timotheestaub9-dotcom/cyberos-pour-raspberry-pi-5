@@ -1,0 +1,28 @@
+#!/bin/bash
+# Réglages qui demandent les droits root (appelé par « Réglages » via sudo).
+set -eu
+u=cyber
+case "${1:-}" in
+  password)
+    IFS= read -r pw
+    [ ${#pw} -ge 6 ] || { echo "6 caractères minimum"; exit 1; }
+    printf '%s:%s\n' "$u" "$pw" | chpasswd ;;
+  ssh)
+    if [ "${2:-}" = on ]; then
+      if [ "$(getent shadow $u | cut -d: -f2)" = "$(cat /etc/cyberos/factory-hash)" ]; then
+        echo "Change d'abord le mot de passe d'usine."; exit 1
+      fi
+      ssh-keygen -A >/dev/null   # l'image est livrée sans clés : chaque appareil crée les siennes
+      systemctl reset-failed ssh 2>/dev/null || true
+      systemctl enable --now ssh >/dev/null 2>&1
+    else
+      systemctl disable --now ssh >/dev/null 2>&1
+    fi ;;
+  timezone)
+    [ -f "/usr/share/zoneinfo/$2" ] && timedatectl set-timezone "$2" ;;
+  country)
+    [[ "$2" =~ ^[A-Z]{2}$ ]]
+    echo "$2" > /etc/cyberos/country
+    /usr/lib/cyberos/wifi-country ;;
+  *) echo "usage: cyber-admin password|ssh|timezone|country" >&2; exit 2 ;;
+esac

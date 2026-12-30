@@ -1,0 +1,9 @@
+#!/bin/sh
+# Applique le pays Wi-Fi (sinon Raspberry Pi OS laisse la radio bloquée) et rallume les radios.
+c=$(cat /etc/cyberos/country 2>/dev/null || echo FR)
+iw reg set "$c" || true
+rfkill unblock all || true
+f=/boot/firmware/cmdline.txt
+if [ -f $f ] && ! grep -q "cfg80211.ieee80211_regdom=$c" $f; then
+  sed -i -E "s/ ?cfg80211.ieee80211_regdom=[A-Z]*//; s/$/ cfg80211.ieee80211_regdom=$c/" $f
+fi

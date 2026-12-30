@@ -1,0 +1,10 @@
+#!/bin/bash
+# Lancé par labwc à l'ouverture de session.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE 2>/dev/null
+cyber-screen apply
+swaybg -m fill -i /usr/share/cyberos/wallpaper.png &
+keep() { while :; do "$@"; sleep 1; done; }        # relance si ça plante
+keep /usr/bin/python3 /usr/lib/cyberos/keyboard.py &
+keep /usr/bin/python3 /usr/lib/cyberos/shell.py &
+cyber-screen idle
+wait

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Claude Code n'est pas dans l'image (elle doit rester légère) : installé à la première ouverture
+# avec l'installateur officiel, dans ~/.local. Ensuite, ce script ne fait plus que le lancer.
+real="$HOME/.local/bin/claude"
+if [ ! -x "$real" ]; then
+  [ "$(id -u)" -ne 0 ] || { echo "Lance claude sans sudo."; exit 1; }
+  if ! curl -fsS --max-time 15 -o /dev/null https://downloads.claude.ai/claude-code-releases/latest; then
+    echo "Claude Code se télécharge à la première ouverture : connecte d'abord le Pi à Internet (RÉSEAU), puis réessaie."; exit 1
+  fi
+  echo "Première ouverture : je télécharge Claude Code (environ 100 à 350 Mo)..."
+  t=$(mktemp) || exit 1
+  curl -fsSL https://downloads.claude.ai/claude-code-releases/bootstrap.sh -o "$t" && bash "$t"; r=$?
+  rm -f "$t"
+  [ "$r" -eq 0 ] && [ -x "$real" ] || { echo "Installation interrompue. Réessaie avec : claude"; exit 1; }
+fi
+exec "$real" "$@"

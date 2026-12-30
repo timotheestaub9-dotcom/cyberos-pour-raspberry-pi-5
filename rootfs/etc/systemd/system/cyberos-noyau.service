@@ -1,0 +1,11 @@
+[Unit]
+Description=CyberOS : copie du noyau dans /boot (premier démarrage)
+RequiresMountsFor=/boot/firmware
+ConditionPathExistsGlob=!/boot/vmlinuz-*
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cyberos/noyau-copie
+
+[Install]
+WantedBy=multi-user.target

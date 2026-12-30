@@ -1,0 +1,11 @@
+# fichiers produits par la construction (plusieurs Go)
+/work/
+/dist/
+__pycache__/
+*.pyc
+# secrets : ne jamais les enregistrer
+.env
+.env.*
+*.pem
+*.key
+factory-hash

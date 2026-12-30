@@ -1,0 +1,9 @@
+#!/bin/sh
+# Pour alléger l'image, /boot est livré sans les doubles du noyau (déjà dans /boot/firmware).
+# Au premier démarrage on les recrée, pour que les mises à jour du noyau marchent comme d'habitude.
+set -e
+v=$(uname -r)
+[ -e "/boot/config-$v" ] || v=$(basename "$(ls /boot/config-*-rpi-2712 | head -n1)" | sed 's/^config-//')
+cop() { [ -s "$2" ] || { [ -s "$1" ] && cp "$1" "$2.tmp" && mv "$2.tmp" "$2"; }; }
+cop /boot/firmware/kernel_2712.img "/boot/vmlinuz-$v"
+cop /boot/firmware/initramfs_2712 "/boot/initrd.img-$v"

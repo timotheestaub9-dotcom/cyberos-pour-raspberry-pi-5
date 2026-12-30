@@ -1,0 +1,12 @@
+#!/bin/sh
+# Navigateur : Google Chrome s'il est installé, sinon Chromium.
+for b in google-chrome-stable chromium chromium-browser; do
+  command -v "$b" >/dev/null && break
+done
+set -- "$@" --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3 \
+  --password-store=basic --no-first-run --no-default-browser-check --disable-session-crashed-bubble
+case "$1" in
+  --claude) shift; exec "$b" --app=https://claude.ai/new "$@" ;;
+  --portal) shift; exec "$b" --new-window http://neverssl.com "$@" ;;
+  *) exec "$b" "$@" ;;
+esac

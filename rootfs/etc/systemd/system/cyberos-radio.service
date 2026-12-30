@@ -1,0 +1,11 @@
+[Unit]
+Description=CyberOS : pays Wi-Fi et radios allumées
+Before=NetworkManager.service
+After=systemd-rfkill.service local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/cyberos/wifi-country
+
+[Install]
+WantedBy=multi-user.target

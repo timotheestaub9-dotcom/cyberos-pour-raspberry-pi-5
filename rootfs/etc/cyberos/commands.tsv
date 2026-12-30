@@ -1,0 +1,45 @@
+# CyberOS — commandes enregistrées.  Colonnes (séparées par des tabulations) :
+# id	catégorie	nom	description	commande
+# {Question} ou {Question=défaut} dans la commande : la valeur est demandée avant de lancer.
+# Tes commandes à toi : cyber add "Nom" "commande"   (rangées dans ~/.config/cyberos/commands.tsv)
+infos	Système	Infos du deck	modèle, mémoire, système	fastfetch
+moniteur	Système	Moniteur	CPU, RAM, process en direct	btop
+sante	Système	Température et alim	surchauffe, tension trop faible	cyber health
+maj	Système	Mettre à jour	tout le système + Claude Code	cyber update
+disque	Système	Espace disque	ce qui prend de la place	df -h / /boot/firmware && echo && sudo du -xh --max-depth=2 / 2>/dev/null | sort -rh | head -20
+erreurs	Système	Erreurs récentes	journal du démarrage en cours	journalctl -b -p warning --no-pager | tail -60
+usb	Système	Appareils USB	ce qui est branché	lsusb && echo && lsblk
+ip-publique	Réseau	Mon IP publique	IP, ville, opérateur	curl -s --max-time 10 https://ipinfo.io/json | jq -r 'to_entries[] | "\(.key)\t\(.value)"' | column -t -s "$(printf '\t')"
+scan-lan	Réseau	Qui est sur le réseau ?	tous les appareils connectés	sudo nmap -sn "$(cyber subnet)"
+ports	Réseau	Ports ouverts	d'un appareil à toi	nmap -F -T4 {Adresse=gateway}
+services	Réseau	Services d'un appareil	quels logiciels répondent	nmap -sV --top-ports 50 {Adresse=gateway}
+speedtest	Réseau	Test de débit	vitesse Internet	speedtest-cli --secure
+ping	Réseau	Ping	la connexion est-elle stable ?	ping -c 20 {Adresse=1.1.1.1}
+route	Réseau	Trajet (mtr)	par où passent les paquets	mtr {Adresse=1.1.1.1}
+dns	Réseau	Question DNS	adresse d'un nom de domaine	dig +noall +answer {Domaine=raspberrypi.com} ANY; dig +short {Domaine}
+connexions	Réseau	Connexions actives	qui parle à qui sur ce deck	sudo ss -tunp
+wifi-canaux	Réseau	Wi-Fi autour	réseaux, canaux, puissance	nmcli -f SSID,CHAN,FREQ,RATE,SIGNAL,BARS,SECURITY device wifi list --rescan yes
+wol	Réseau	Réveiller un PC	Wake-on-LAN	wakeonlan {Adresse MAC du PC}
+ssh	Réseau	SSH	ouvrir une session distante	ssh {utilisateur@adresse}
+eth-lien	Ethernet	État du câble	vitesse, duplex, lien	sudo ethtool eth0; ip -br addr show eth0
+eth-dhcp	Ethernet	Redemander une IP	relance le DHCP du câble	sudo nmcli device reapply eth0 || sudo nmcli device connect eth0; ip -br addr show eth0
+eth-voisins	Ethernet	Sur quel switch ?	switch et port (LLDP, 35 s)	sudo timeout 35 tcpdump -nvv -i eth0 -s 1500 -c 1 'ether proto 0x88cc' || echo "Aucune annonce LLDP reçue."
+eth-direct	Ethernet	Trafic en direct	paquets du câble	sudo tcpdump -ni eth0
+eth-capture	Ethernet	Capturer en .pcap	60 s, à ouvrir dans Wireshark	f=~/capture-$(date +%H%M%S).pcap; echo "60 secondes…"; sudo timeout 60 tcpdump -ni eth0 -w - > "$f"; ls -lh "$f"
+eth-arp	Ethernet	Scan ARP rapide	appareils sur le câble	sudo arp-scan --interface=eth0 --localnet
+eth-debit	Ethernet	Débit entre 2 machines	serveur iperf3	echo "Sur l'autre machine : iperf3 -c $(hostname -I | cut -d' ' -f1)"; iperf3 -s
+bande	Ethernet	Qui consomme ?	débit par programme	sudo nethogs
+bt-scan	Bluetooth	Chercher	appareils autour (15 s)	bluetoothctl --timeout 15 scan on; bluetoothctl devices
+bt-liste	Bluetooth	Mes appareils	déjà appairés	bluetoothctl devices Paired
+bt-console	Bluetooth	Console Bluetooth	mode expert	bluetoothctl
+claude-code	IA & code	Claude Code	l'agent dans le terminal	cyber code
+claude-q	IA & code	Question rapide	réponse directe, sans ouvrir l'appli	claude -p {Ta question}
+python	IA & code	Python	console interactive	python3
+partage	IA & code	Partager un dossier	mini site web local	echo "http://$(hostname -I | cut -d' ' -f1):8000"; cd {Dossier=/home/cyber} && python3 -m http.server 8000
+git	IA & code	Cloner un projet	depuis GitHub	git clone {URL du projet}
+meteo	Fun	Météo	prévisions ici	curl -s --max-time 15 'https://wttr.in/?lang=fr&F' || echo "Pas de réponse."
+matrix	Fun	Matrix	la pluie verte (q pour sortir)	cmatrix -b
+horloge	Fun	Grande horloge	q pour sortir	tty-clock -c -C 6 -s
+bonsai	Fun	Bonsaï	un arbre qui pousse	cbonsai -l
+train	Fun	Train	tchou tchou	sl
+qr	Fun	QR code	texte ou lien → QR	qrencode -t ANSIUTF8 {Texte ou lien}

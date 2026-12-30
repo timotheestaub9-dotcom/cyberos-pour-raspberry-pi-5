@@ -1,0 +1,9 @@
+// l'utilisateur du deck gère le réseau, l'heure et l'alimentation sans mot de passe
+polkit.addRule(function (action, subject) {
+  if (subject.user == "cyber" &&
+      (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 ||
+       action.id.indexOf("org.freedesktop.login1.") == 0 ||
+       action.id.indexOf("org.freedesktop.timedate1.") == 0)) {
+    return polkit.Result.YES;
+  }
+});
