@@ -9,5 +9,5 @@ par la box, outils réseau et **Zero**, un couteau suisse façon Flipper Zero (j
 - `tests/` : les essais de Zero, avec de faux modules
 - `build/` : les scripts qui fabriquent l'image et la testent dans un émulateur
 
-L'image prête à flasher (`CyberOS-1.3-pi5.img.xz`, 395 Mo) n'est pas dans ce dépôt : elle est trop grosse pour Git.
+L'image prête à flasher (`CyberOS-1.3-pi5.img.xz`, 403 Mo) n'est pas dans ce dépôt : elle est trop grosse pour Git.
 Testée en émulation seulement, pas encore sur un vrai Raspberry Pi 5.
