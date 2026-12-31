@@ -1,4 +1,4 @@
-# CyberOS 1.0 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
+# CyberOS 1.1 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
 
 ## 1. Avant de brancher : le câble d'alimentation de l'écran
 
@@ -12,7 +12,7 @@ Prise blanche à 3 trous, fils rouge et noir, sur les broches GPIO. Ports USB ve
 ## 2. Flasher la carte microSD (16 Go minimum, 32 Go ou plus conseillé)
 
 1. Raspberry Pi Imager → Modèle : **Raspberry Pi 5**
-2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.0-pi5.img.xz` (ne pas décompresser)
+2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.1-pi5.img.xz` (ne pas décompresser)
 3. Stockage : ta carte microSD → **Écrire**. Si Imager propose des réglages, réponds **Non**.
 4. Carte dans le Pi (sous la carte, côté opposé aux ports USB), puis courant.
 

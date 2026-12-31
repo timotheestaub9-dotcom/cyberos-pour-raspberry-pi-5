@@ -7,5 +7,5 @@ commandes enregistrées, Claude, navigateur, Wi-Fi, Bluetooth et outils réseau.
 - `rootfs/` : les fichiers de CyberOS, tels qu'ils sont copiés dans le système
 - `build/` : les scripts qui fabriquent l'image et la testent dans un émulateur
 
-L'image prête à flasher (`CyberOS-1.0-pi5.img.xz`, 394 Mo) n'est pas dans ce dépôt : elle est trop grosse pour Git.
+L'image prête à flasher (`CyberOS-1.1-pi5.img.xz`, 395 Mo) n'est pas dans ce dépôt : elle est trop grosse pour Git.
 Testée en émulation seulement, pas encore sur un vrai Raspberry Pi 5.
