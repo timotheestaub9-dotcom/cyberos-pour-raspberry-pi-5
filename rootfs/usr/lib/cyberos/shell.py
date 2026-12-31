@@ -29,10 +29,11 @@ APPS = [
     ("deck", "COMMANDES", "un doigt, une commande", "deck", ["cyber-deck"], "cyber-deck"),
     ("sys", "MONITEUR", "CPU, RAM, process", "monitor", ["foot", "--app-id=cyber-sys", "-e", "btop"], "cyber-sys"),
     ("files", "FICHIERS", "tes documents", "files", ["env", "GTK_THEME=Adwaita:dark", "pcmanfm"], "pcmanfm"),
+    ("phone", "TÉLÉPHONE", "appelle avec ta box", "phone", ["cyber-phone"], "cyber-phone"),
     ("set", "RÉGLAGES", "écran, clavier, son", "settings", ["cyber-settings"], "cyber-settings"),
 ]
 CHIPS = ["ip-publique", "scan-lan", "speedtest", "meteo", "matrix"]
-SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES",
+SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES", "cyber-phone": "TÉLÉPHONE",
          "cyber-code": "CLAUDE CODE", "cyber-sys": "MONITEUR", "chromium": "WEB", "google-chrome": "WEB", "pcmanfm": "FICHIERS"}
 
 
@@ -315,15 +316,13 @@ class Shell:
             grid.attach(self.tile(big[0], True), 0, 0, 2, 1)
             grid.attach(self.tile(big[1], True), 2, 0, 1, 1)
             grid.attach(self.tile(big[2], True), 3, 0, 1, 1)
-            spots = [(0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2)]
+            spots = [(0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (3, 2)]
         else:
             for i, a in enumerate(big):
                 grid.attach(self.tile(a, True), i, 0, 1, 1)
             spots = [(i % cols, 1 + i // cols) for i in range(len(small))]
         for a, (x, y) in zip(small, spots):
             grid.attach(self.tile(a), x, y, 1, 1)
-        if wide:
-            grid.attach(self.logo(), 3, 2, 1, 1)
         chips = box(False, 10)
         for cid in CHIPS:
             c = commands_db.get(cid)
@@ -339,13 +338,6 @@ class Shell:
         root.pack_start(left, False, False, 0)
         root.pack_start(right, True, True, 0)
         self.home.add(root)
-
-    def logo(self):
-        e = Gtk.EventBox()
-        e.set_visible_window(False)
-        e.add(box(True, 2, label("CYBEROS", "brand", x=0.5), label("v" + version(), "dim", x=0.5)))
-        e.get_child().set_valign(Gtk.Align.CENTER)
-        return e
 
     def tile(self, app, big=False):
         ident, name, sub, icon, _cmd, _app = app
@@ -400,13 +392,6 @@ class Shell:
 def valign_c(w):
     w.set_halign(Gtk.Align.CENTER)
     return w
-
-
-def version():
-    try:
-        return (SHARE / "version").read_text().strip()
-    except OSError:
-        return "dev"
 
 
 if __name__ == "__main__":

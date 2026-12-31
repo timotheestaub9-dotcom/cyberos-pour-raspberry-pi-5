@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Téléphone
+Exec=cyber-phone %u
+Icon=phone
+MimeType=x-scheme-handler/tel;
+NoDisplay=true

@@ -11,3 +11,5 @@ ethtool speedtest-cli wakeonlan bind9-dnsutils openssh-client curl
 # terminal
 jq fzf ripgrep btop fastfetch tmux git nano unzip bash-completion usbutils bsdextrautils psmisc procps
 cmatrix cbonsai tty-clock sl qrencode raspi-utils
+# téléphone
+baresip-core

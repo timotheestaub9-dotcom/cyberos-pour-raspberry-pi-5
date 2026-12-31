@@ -1,4 +1,4 @@
-# CyberOS 1.1 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
+# CyberOS 1.2 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
 
 ## 1. Avant de brancher : le câble d'alimentation de l'écran
 
@@ -12,7 +12,7 @@ Prise blanche à 3 trous, fils rouge et noir, sur les broches GPIO. Ports USB ve
 ## 2. Flasher la carte microSD (16 Go minimum, 32 Go ou plus conseillé)
 
 1. Raspberry Pi Imager → Modèle : **Raspberry Pi 5**
-2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.1-pi5.img.xz` (ne pas décompresser)
+2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.2-pi5.img.xz` (ne pas décompresser)
 3. Stockage : ta carte microSD → **Écrire**. Si Imager propose des réglages, réponds **Non**.
 4. Carte dans le Pi (sous la carte, côté opposé aux ports USB), puis courant.
 
@@ -32,7 +32,32 @@ Un ventilateur ou un dissipateur (Active Cooler) est conseillé.
 - En haut : tes applis ouvertes, touche pour passer de l'une à l'autre, ✕ pour fermer, CYBEROS pour l'accueil.
 - Dans le terminal : `cyber` (menu), `cyber add "Nom" "commande"` (ajoute la tienne), `ia` (Claude Code), `maj` (mises à jour).
 - Claude Code se télécharge tout seul à la première ouverture (Internet nécessaire).
+- `cyber appel NUMÉRO` prépare un appel dans le Téléphone.
 - `cyber chrome` installe Google Chrome à la place de Chromium.
+
+## 5. Téléphoner avec le numéro de ta box
+
+Appli **Téléphone**, page **Ma ligne**, bouton **Chercher ma box**. Le deck doit être relié à la box (câble Ethernet ou Wi-Fi).
+Il faut un **casque USB ou Bluetooth avec micro** : le Pi 5 n'a ni micro ni haut-parleur.
+
+**Box qui acceptent un téléphone par le réseau** (FRITZ!Box, Internet-Box de Swisscom) : rien à acheter.
+Crée un téléphone IP dans les réglages de la box, puis recopie son identifiant et son mot de passe dans « Direct sur la box ».
+
+**Les autres box** (Livebox, Freebox, SFR, Bbox…) ne donnent pas ces codes. Pour garder ton numéro, il faut un petit
+boîtier avec une prise LINE (FXO), par exemple le Grandstream HT813 :
+
+1. Prise téléphone de la box → prise **LINE** du boîtier. Prise réseau du boîtier → box.
+2. Dans la page web du boîtier, recopie les réglages affichés dans « Boîtier téléphone » (l'adresse du deck y est déjà).
+3. Dans CyberOS, mets l'adresse du boîtier et touche **Enregistrer**.
+4. Demande à la box de toujours donner la même adresse au deck, sinon les appels reçus ne le trouveront plus.
+
+Si la ligne reste occupée après un appel, active dans le boîtier la détection de tonalité de fin (« PSTN Disconnect Tone »).
+
+« Autre opérateur » sert pour une ligne achetée sur Internet : ce sera un autre numéro que celui de ta box.
+
+**Urgences :** garde un mobile. Sans courant ou sans Internet, le deck ne peut pas appeler.
+
+Essayé avec une fausse box dans un émulateur, pas encore avec une vraie box ni un vrai boîtier.
 
 ## Écran à l'envers ou noir ?
 

@@ -25,6 +25,7 @@ systemctl enable getty@tty1.service cyberos-radio.service cyberos-noyau.service 
 systemctl disable ssh.service 2>/dev/null || true
 systemctl disable userconfig.service NetworkManager-wait-online.service 2>/dev/null || true
 systemctl set-default multi-user.target
+update-desktop-database -q 2>/dev/null || true
 python3 -m compileall -q /usr/lib/cyberos
 for f in /var/lib/systemd/rfkill/*; do [ -e "$f" ] && echo 0 > "$f"; done
 rm -f /usr/sbin/policy-rc.d; rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /var/log/*.log /var/log/apt/*

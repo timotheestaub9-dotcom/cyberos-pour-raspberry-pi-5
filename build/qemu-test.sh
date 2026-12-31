@@ -1,6 +1,7 @@
 #!/bin/bash
 # Démarre l'image finale dans un Raspberry « virtuel » (machine arm64 générique, écran 1200x1920, tactile).
 # usage : [FULL=1] qemu-test.sh IMAGE.img   (noyau Ubuntu arm64 dans /tmp/qk/x)
+# NET=,hostfwd=udp::5080-:5060 : ouvre un port de la machine de test vers l'émulateur (téléphone)
 # FULL=1 : carte de 16 Go + initramfs et cmdline du Pi, pour tester le vrai premier démarrage (agrandissement)
 set -e
 IMG=$1; T=/tmp/qt; mkdir -p $T; . "$(dirname "$0")/mount.sh"; K=/tmp/qk/x; V=$(ls $K/lib/modules)
@@ -26,5 +27,5 @@ fi
 exec qemu-system-aarch64 -M virt -cpu cortex-a76 -accel tcg,thread=multi -smp 4 -m 4096 -kernel $T/Image \
   -append "$A" "${X[@]}" \
   -drive file=$T/t.img,format=raw,if=none,id=d -device virtio-blk-pci,drive=d \
-  -device virtio-gpu-pci,xres=1200,yres=1920 -device virtio-multitouch-pci -device virtio-net-pci,netdev=n -netdev user,id=n \
+  -device virtio-gpu-pci,xres=1200,yres=1920 -device virtio-multitouch-pci -device virtio-net-pci,netdev=n -netdev "user,id=n${NET:-}" \
   -display none -vga none -chardev socket,id=c,path=$T/ser,server=on,wait=off,logfile=$T/serial.log -serial chardev:c -qmp unix:$T/qmp,server,nowait -monitor none

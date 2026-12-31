@@ -8,6 +8,7 @@
   cyber rm ID         supprime une de tes commandes
   cyber code          Claude Code
   cyber update        met tout à jour
+  cyber appel NUMÉRO  prépare un appel dans le Téléphone
   cyber health        température, tension, mémoire
   cyber subnet        réseau local actuel (ex. 192.168.1.0/24)
   cyber chrome        installe Google Chrome à la place de Chromium
@@ -169,6 +170,10 @@ def main():
         if not s:
             sys.exit("Pas de réseau.")
         print(s)
+        return 0
+    if cmd == "appel":
+        subprocess.Popen(["cyber-phone", " ".join(rest)] if rest else ["cyber-phone"], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 0
     fn = {"code": code, "update": update, "health": health, "chrome": chrome}.get(cmd)
     if fn:
