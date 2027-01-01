@@ -1,0 +1,11 @@
+# Donne une adresse aux appareils du Wi-Fi d'alerte et leur ouvre la page toute seule.
+[Unit]
+Description=CyberOS : adresses du Wi-Fi d'alerte
+PartOf=cyberos-alerte.service
+After=cyberos-alerte.service
+
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/usr/share/cyberos/alerte/dnsmasq.conf
+RuntimeDirectory=cyberos-alerte-dns
+Restart=on-failure
+RestartSec=2

@@ -94,7 +94,7 @@ def network():
             if f[1] == "ethernet":
                 out["eth"] = f[0]
             elif f[1] == "wifi":
-                out["hotspot" if f[3] == "CyberOS-Hotspot" else "wifi"] = f[3]
+                out["hotspot" if f[3] in ("CyberOS-Hotspot", "CyberOS-Alerte") else "wifi"] = f[3]
     if out["wifi"]:
         for f in nm("-f", "IN-USE,SIGNAL", "device", "wifi", "list", "--rescan", "no"):
             if f[0] == "*":

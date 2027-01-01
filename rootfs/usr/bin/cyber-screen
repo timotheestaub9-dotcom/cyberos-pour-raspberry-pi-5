@@ -1,5 +1,5 @@
 #!/bin/bash
-# cyber-screen apply|idle|off : orientation + tactile, mise en veille, extinction immédiate
+# cyber-screen apply|idle [minutes]|veille-non|off : orientation + tactile, mise en veille, extinction immédiate
 conf="${XDG_CONFIG_HOME:-$HOME/.config}/cyberos/settings.json"
 get() { jq -r --arg d "$2" ".$1 // \$d" "$conf" 2>/dev/null || echo "$2"; }
 
@@ -19,7 +19,7 @@ apply() {
 stop_idle() { pkill -u "$(id -u)" -x swayidle; }
 idle() {
   stop_idle
-  local m; m=$(get sleep_min 10)
+  local m=${1:-}; [[ "$m" =~ ^[0-9]+$ ]] || m=$(get sleep_min 10)
   [ "$m" -gt 0 ] || return 0
   setsid -f swayidle -w timeout $((m * 60)) "wlopm --off '*'" resume "wlopm --on '*'" >/dev/null 2>&1
 }
@@ -28,6 +28,7 @@ off() {
   setsid -f swayidle -w timeout 1 "wlopm --off '*'" resume "wlopm --on '*'; cyber-screen idle" >/dev/null 2>&1
 }
 case "$1" in
-  apply|idle|off) "$1" ;;
-  *) echo "usage: cyber-screen apply|idle|off" >&2; exit 2 ;;
+  apply|idle|off) "$@" ;;
+  veille-non) stop_idle ;;      # lumière ou SOS : l'écran doit rester allumé
+  *) echo "usage: cyber-screen apply|idle|veille-non|off" >&2; exit 2 ;;
 esac

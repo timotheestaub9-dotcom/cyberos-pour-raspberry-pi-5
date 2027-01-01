@@ -1,4 +1,4 @@
-# CyberOS 1.2 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
+# CyberOS 1.4 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
 
 ## 1. Avant de brancher : le câble d'alimentation de l'écran
 
@@ -12,7 +12,7 @@ Prise blanche à 3 trous, fils rouge et noir, sur les broches GPIO. Ports USB ve
 ## 2. Flasher la carte microSD (16 Go minimum, 32 Go ou plus conseillé)
 
 1. Raspberry Pi Imager → Modèle : **Raspberry Pi 5**
-2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.2-pi5.img.xz` (ne pas décompresser)
+2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.4-pi5.img.xz` (ne pas décompresser)
 3. Stockage : ta carte microSD → **Écrire**. Si Imager propose des réglages, réponds **Non**.
 4. Carte dans le Pi (sous la carte, côté opposé aux ports USB), puis courant.
 
@@ -59,6 +59,38 @@ Si la ligne reste occupée après un appel, active dans le boîtier la détectio
 
 Essayé avec une fausse box dans un émulateur, pas encore avec une vraie box ni un vrai boîtier.
 
+## 6. Mode alerte : quand il n'y a plus de réseau
+
+Tuile **ALERTE** sur l'accueil, puis **Activer le mode alerte**. Rien ne démarre avant cet appui, et rien ne redémarre tout seul après une coupure.
+Il n'y a rien à acheter : tout marche avec le Raspberry Pi seul.
+
+**Le Wi-Fi sans box.** Le deck crée le réseau `SOS-CYBEROS`. Les téléphones, tablettes et ordinateurs à 10 ou 30 mètres scannent le code QR, et une page
+s'ouvre (sinon : `http://10.43.0.1`). Ils peuvent s'écrire, envoyer un SOS au deck et lire les guides. Rien à installer.
+**Ce Wi-Fi ne donne pas Internet**, et un SOS n'appelle pas les secours : il s'affiche sur le deck et chez les autres appareils connectés.
+Pendant ce temps, le deck quitte le Wi-Fi de ta box. Il le retrouve quand tu touches **Quitter le mode alerte**.
+
+| Onglet | Ce qu'il fait |
+|---|---|
+| État | nom, mot de passe et code QR du Wi-Fi, nombre d'appareils, réseau ouvert à tous ou non |
+| Messages | la discussion ; un SOS rallume l'écran et passe devant |
+| Signaux | SOS lumineux, texte en morse, lampe blanche, lumière rouge |
+| Guides | 19 fiches : massage cardiaque, saignement, brûlure, eau, froid, feu, abri, sirènes… |
+| Boussole | trouve le nord avec le soleil, la lune ou les étoiles, et la direction d'une autre ville |
+| Soleil et lune | lever, coucher, lumière qui reste, phase de la lune |
+| Minuteurs | rythme du massage cardiaque, eau qui bout, Javel, chronomètre |
+| Mon sac, Ma fiche, Carnet | liste à préparer, infos médicales, notes |
+| Énergie, heure | économie de batterie, durée estimée, réglage de l'heure |
+
+**À savoir :**
+
+- Pas de GPS : le Raspberry Pi n'en a pas. La boussole est un calcul. Il lui faut ta ville, la bonne heure et un ciel dégagé.
+- Le Raspberry Pi n'a pas de haut-parleur : les sons demandent un casque ou une enceinte.
+- Les messages restent sur la carte jusqu'à ce que tu les effaces. La fiche médicale n'est jamais envoyée sur le Wi-Fi.
+- Les guides sont un aide-mémoire, pas une formation. Dès qu'un réseau marche, appelle le 112.
+- Essayé dans un émulateur avec de fausses cartes Wi-Fi, pas encore sur un vrai Raspberry Pi 5.
+
+Villes : GeoNames (CC BY 4.0) et Natural Earth (domaine public).
+
 ## Écran à l'envers ou noir ?
 
 - À l'envers : Réglages → Écran → Paysage inversé.
@@ -70,3 +102,4 @@ Essayé avec une fausse box dans un émulateur, pas encore avec une vraie box ni
 
 `build/1-base.sh`, `build/2-configure.sh`, `build/3-image.sh` (Linux, root, qemu-user-static, mtools, jq).
 `build/slim.sh` (appelé par l'étape 2) allège l'image ; `build/add-packages.sh` ajoute les paquets manquants sans tout refaire ; `build/qemu-test.sh` démarre l'image dans un émulateur.
+`tests/alerte_*.py` : essais du mode alerte (messagerie, calcul du soleil et de la lune, fenêtre avec `xvfb-run`).

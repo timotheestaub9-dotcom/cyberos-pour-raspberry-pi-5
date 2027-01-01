@@ -15,6 +15,7 @@ import gi  # noqa: E402
 gi.require_version("GtkLayerShell", "0.1")
 from gi.repository import GtkLayerShell as LS  # noqa: E402
 from proto.wlr_foreign_toplevel_management_unstable_v1 import ZwlrForeignToplevelManagerV1  # noqa: E402
+from survie import commande as alerte  # noqa: E402
 from wl import Conn  # noqa: E402
 
 BROWSER = ["cyber-browser"]
@@ -31,9 +32,10 @@ APPS = [
     ("files", "FICHIERS", "tes documents", "files", ["env", "GTK_THEME=Adwaita:dark", "pcmanfm"], "pcmanfm"),
     ("phone", "TÉLÉPHONE", "appelle avec ta box", "phone", ["cyber-phone"], "cyber-phone"),
     ("set", "RÉGLAGES", "écran, clavier, son", "settings", ["cyber-settings"], "cyber-settings"),
+    ("alerte", "ALERTE", "survie, Wi-Fi sans box", "alerte", ["cyber-alerte"], "cyber-alerte"),
 ]
 CHIPS = ["ip-publique", "scan-lan", "speedtest", "meteo", "matrix"]
-SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES", "cyber-phone": "TÉLÉPHONE",
+SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES", "cyber-phone": "TÉLÉPHONE", "cyber-alerte": "ALERTE",
          "cyber-code": "CLAUDE CODE", "cyber-sys": "MONITEUR", "chromium": "WEB", "google-chrome": "WEB", "pcmanfm": "FICHIERS"}
 
 
@@ -161,6 +163,9 @@ class Shell:
         self.net = {}
         self.cpu, self.rates = sysinfo.Cpu(), sysinfo.Rates()
         self.launching = {}
+        self.sos = 0
+        if alerte.eco_active() and alerte.statut() is None:       # le courant a coupé pendant l'économie : l'écran redevient normal
+            bg(lambda: alerte.eco(False))
         self.build_home()
         self.build_bar()
         self.wins = Windows(self.refresh_tabs)
@@ -183,6 +188,14 @@ class Shell:
         sc = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.NEVER, hscrollbar_policy=Gtk.PolicyType.EXTERNAL)
         sc.add(self.tabs)
         root.pack_start(sc, True, True, 0)
+        self.alab = Gtk.Label()
+        self.abtn = Gtk.Button()
+        self.abtn.set_can_focus(False)
+        self.abtn.add(self.alab)
+        self.alab.show()
+        self.abtn.connect("clicked", lambda *_: self.launch("alerte"))
+        self.abtn.set_no_show_all(True)
+        root.pack_start(self.abtn, False, False, 0)
         self.clock = Gtk.Label()
         self.netlab = Gtk.Label()
         self.templab = Gtk.Label()
@@ -211,7 +224,20 @@ class Shell:
             self.tabs.add(button("✕", lambda w=w: self.wins.close(w), "x", on))
         self.tabs.show_all()
 
+    def alerte_poll(self):
+        """Mode alerte allumé : rappel dans la barre. Nouveau SOS : on rallume l'écran et on montre le message."""
+        e = alerte.statut()
+        self.abtn.set_visible(e is not None)
+        n = e["sos"] if e else 0
+        if e:
+            self.alab.set_markup(f'<span foreground="{PINK}"><b>▲ {f"{n} SOS" if n else "ALERTE"}</b></span>')
+        if n > self.sos:
+            spawn(["wlopm", "--on", "*"])
+            self.launch("alerte")
+        self.sos = n
+
     def tick(self):
+        self.alerte_poll()
         now = dt.datetime.now()
         self.clock.set_markup(f'<b>{now:%H:%M}</b>')
         cpu, t, (mu, mt) = self.cpu.percent(), sysinfo.temp(), sysinfo.mem()
@@ -247,7 +273,7 @@ class Shell:
             return "…"
         if n["state"] == "portal":
             return "portail à ouvrir"
-        parts = (["Ethernet"] if n["eth"] else []) + ([n["wifi"]] if n["wifi"] else []) + (["hotspot"] if n["hotspot"] else [])
+        parts = (["Ethernet"] if n["eth"] else []) + ([n["wifi"]] if n["wifi"] else []) + (["Wi-Fi du deck"] if n["hotspot"] else [])
         return " + ".join(parts) or "hors ligne"
 
     def net_poll(self):
@@ -259,7 +285,7 @@ class Shell:
             if n["state"] == "unknown" and n["ip"]:
                 col = GREEN
             txt = "PORTAIL" if n["state"] == "portal" else "ETH" if n["eth"] else (
-                f"WIFI {n['signal']}%" if n["wifi"] else "HORS LIGNE")
+                f"WIFI {n['signal']}%" if n["wifi"] else "HOTSPOT" if n["hotspot"] else "HORS LIGNE")
             self.netlab.set_markup(f'<span foreground="{col}">● {txt}</span>')
             if n["state"] == "portal" and not self.portal_seen:
                 self.portal_seen = True
@@ -310,19 +336,9 @@ class Shell:
             left.pack_start(r, False, False, 3)
         grid = Gtk.Grid(row_spacing=12, column_spacing=12, column_homogeneous=True, row_homogeneous=True)
         cols = 4 if wide else 3
-        # Terminal / Claude / Navigateur : les trois grosses tuiles
-        big, small = APPS[:3], APPS[3:]
-        if wide:
-            grid.attach(self.tile(big[0], True), 0, 0, 2, 1)
-            grid.attach(self.tile(big[1], True), 2, 0, 1, 1)
-            grid.attach(self.tile(big[2], True), 3, 0, 1, 1)
-            spots = [(0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (3, 2)]
-        else:
-            for i, a in enumerate(big):
-                grid.attach(self.tile(a, True), i, 0, 1, 1)
-            spots = [(i % cols, 1 + i // cols) for i in range(len(small))]
-        for a, (x, y) in zip(small, spots):
-            grid.attach(self.tile(a), x, y, 1, 1)
+        # première rangée : les grosses tuiles
+        for i, a in enumerate(APPS):
+            grid.attach(self.tile(a, i < cols), i % cols, i // cols, 1, 1)
         chips = box(False, 10)
         for cid in CHIPS:
             c = commands_db.get(cid)
