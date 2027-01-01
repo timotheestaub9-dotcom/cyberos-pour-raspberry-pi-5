@@ -13,5 +13,3 @@ jq fzf ripgrep btop fastfetch tmux git nano unzip bash-completion usbutils bsdex
 cmatrix cbonsai tty-clock sl qrencode raspi-utils
 # téléphone
 baresip-core
-# Cyber Zero : capteurs météo avec une clé USB RTL-SDR
-rtl-433

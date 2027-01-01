@@ -23,7 +23,6 @@ APPS = [
     ("term", "TERMINAL", "bash + 40 commandes", "terminal", ["foot", "--app-id=cyber-term"], "cyber-term"),
     ("claude", "CLAUDE", "claude.ai, ton compte", "claude", ["cyber-browser", "--claude"], "chrome-claude.ai"),
     ("web", "NAVIGATEUR", "Chromium", "web", BROWSER, ("chromium", "google-chrome")),
-    ("zero", "ZERO", "radio, jeux, outils", "zero", ["cyber-zero"], "cyber-zero"),
     ("code", "CLAUDE CODE", "l'agent, en terminal", "code", ["foot", "--app-id=cyber-code", "-e", "cyber", "code"], "cyber-code"),
     ("net", "RÉSEAU", "Wi-Fi, Ethernet, partage", "network", ["cyber-net"], "cyber-net"),
     ("bt", "BLUETOOTH", "clavier, casque, manette", "bluetooth", ["cyber-net", "bluetooth"], "cyber-net"),
@@ -34,7 +33,7 @@ APPS = [
     ("set", "RÉGLAGES", "écran, clavier, son", "settings", ["cyber-settings"], "cyber-settings"),
 ]
 CHIPS = ["ip-publique", "scan-lan", "speedtest", "meteo", "matrix"]
-SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES", "cyber-phone": "TÉLÉPHONE", "cyber-zero": "ZERO",
+SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES", "cyber-phone": "TÉLÉPHONE",
          "cyber-code": "CLAUDE CODE", "cyber-sys": "MONITEUR", "chromium": "WEB", "google-chrome": "WEB", "pcmanfm": "FICHIERS"}
 
 
@@ -311,9 +310,19 @@ class Shell:
             left.pack_start(r, False, False, 3)
         grid = Gtk.Grid(row_spacing=12, column_spacing=12, column_homogeneous=True, row_homogeneous=True)
         cols = 4 if wide else 3
-        # première rangée : les quatre grosses tuiles
-        for i, a in enumerate(APPS):
-            grid.attach(self.tile(a, i < cols), i % cols, i // cols, 1, 1)
+        # Terminal / Claude / Navigateur : les trois grosses tuiles
+        big, small = APPS[:3], APPS[3:]
+        if wide:
+            grid.attach(self.tile(big[0], True), 0, 0, 2, 1)
+            grid.attach(self.tile(big[1], True), 2, 0, 1, 1)
+            grid.attach(self.tile(big[2], True), 3, 0, 1, 1)
+            spots = [(0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (3, 2)]
+        else:
+            for i, a in enumerate(big):
+                grid.attach(self.tile(a, True), i, 0, 1, 1)
+            spots = [(i % cols, 1 + i // cols) for i in range(len(small))]
+        for a, (x, y) in zip(small, spots):
+            grid.attach(self.tile(a), x, y, 1, 1)
         chips = box(False, 10)
         for cid in CHIPS:
             c = commands_db.get(cid)
