@@ -8,6 +8,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *  # noqa: E402,F403
+from applis import APPS, BROWSER, SHORT  # noqa: E402
 import commands_db  # noqa: E402
 import sysinfo  # noqa: E402
 import gi  # noqa: E402
@@ -18,25 +19,7 @@ from proto.wlr_foreign_toplevel_management_unstable_v1 import ZwlrForeignTopleve
 from survie import commande as alerte  # noqa: E402
 from wl import Conn  # noqa: E402
 
-BROWSER = ["cyber-browser"]
-# id, nom, sous-titre, icône, commande, app_id attendu (None = toujours une nouvelle fenêtre)
-APPS = [
-    ("term", "TERMINAL", "bash + 40 commandes", "terminal", ["foot", "--app-id=cyber-term"], "cyber-term"),
-    ("claude", "CLAUDE", "claude.ai, ton compte", "claude", ["cyber-browser", "--claude"], "chrome-claude.ai"),
-    ("web", "NAVIGATEUR", "Chromium", "web", BROWSER, ("chromium", "google-chrome")),
-    ("code", "CLAUDE CODE", "l'agent, en terminal", "code", ["foot", "--app-id=cyber-code", "-e", "cyber", "code"], "cyber-code"),
-    ("net", "RÉSEAU", "Wi-Fi, Ethernet, partage", "network", ["cyber-net"], "cyber-net"),
-    ("bt", "BLUETOOTH", "clavier, casque, manette", "bluetooth", ["cyber-net", "bluetooth"], "cyber-net"),
-    ("deck", "COMMANDES", "un doigt, une commande", "deck", ["cyber-deck"], "cyber-deck"),
-    ("sys", "MONITEUR", "CPU, RAM, process", "monitor", ["foot", "--app-id=cyber-sys", "-e", "btop"], "cyber-sys"),
-    ("files", "FICHIERS", "tes documents", "files", ["env", "GTK_THEME=Adwaita:dark", "pcmanfm"], "pcmanfm"),
-    ("phone", "TÉLÉPHONE", "appelle avec ta box", "phone", ["cyber-phone"], "cyber-phone"),
-    ("set", "RÉGLAGES", "écran, clavier, son", "settings", ["cyber-settings"], "cyber-settings"),
-    ("alerte", "ALERTE", "survie, Wi-Fi sans box", "alerte", ["cyber-alerte"], "cyber-alerte"),
-]
 CHIPS = ["ip-publique", "scan-lan", "speedtest", "meteo", "matrix"]
-SHORT = {"cyber-term": "TERMINAL", "cyber-net": "RÉSEAU", "cyber-deck": "COMMANDES", "cyber-settings": "RÉGLAGES", "cyber-phone": "TÉLÉPHONE", "cyber-alerte": "ALERTE",
-         "cyber-code": "CLAUDE CODE", "cyber-sys": "MONITEUR", "chromium": "WEB", "google-chrome": "WEB", "pcmanfm": "FICHIERS"}
 
 
 def short(win):

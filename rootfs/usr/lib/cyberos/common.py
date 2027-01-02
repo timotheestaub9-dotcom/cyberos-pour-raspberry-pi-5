@@ -28,6 +28,7 @@ DEFAULTS = {
     "scale": 1.5,
     "sleep_min": 10,          # 0 = jamais
     "welcomed": False,
+    "claude_appelle": False,  # Claude appelle sans attendre qu'on touche « Appeler »
 }
 
 

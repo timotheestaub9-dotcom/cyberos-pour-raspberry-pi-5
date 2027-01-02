@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cyber-mains)",
+      "Bash(cyber-mains photo)",
+      "Bash(cyber-mains etat)",
+      "Bash(cyber-mains fenetres)",
+      "Bash(cyber-mains accueil)",
+      "Bash(cyber-mains ouvre *)",
+      "Bash(cyber-mains devant *)",
+      "Bash(cyber-mains appeler *)",
+      "Bash(cyber-mains raccrocher)",
+      "Read(~/.cache/cyberos/**)"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-# CyberOS 1.4 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
+# CyberOS 1.5 — Raspberry Pi 5 + Touch Display 2 (10 pouces)
 
 ## 1. Avant de brancher : le câble d'alimentation de l'écran
 
@@ -12,7 +12,7 @@ Prise blanche à 3 trous, fils rouge et noir, sur les broches GPIO. Ports USB ve
 ## 2. Flasher la carte microSD (16 Go minimum, 32 Go ou plus conseillé)
 
 1. Raspberry Pi Imager → Modèle : **Raspberry Pi 5**
-2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.4-pi5.img.xz` (ne pas décompresser)
+2. Système : tout en bas, **Utiliser une image personnalisée** → `CyberOS-1.5-pi5.img.xz` (ne pas décompresser)
 3. Stockage : ta carte microSD → **Écrire**. Si Imager propose des réglages, réponds **Non**.
 4. Carte dans le Pi (sous la carte, côté opposé aux ports USB), puis courant.
 
@@ -91,6 +91,28 @@ Pendant ce temps, le deck quitte le Wi-Fi de ta box. Il le retrouve quand tu tou
 
 Villes : GeoNames (CC BY 4.0) et Natural Earth (domaine public).
 
+## 7. Claude pilote le deck
+
+Tuile **CLAUDE CODE** (la tuile CLAUDE est le site claude.ai, elle ne peut pas toucher au deck). Il faut Internet et un compte qui donne droit à Claude Code.
+Écris ce que tu veux, avec tes mots :
+
+- « Appelle Maman »
+- « Ouvre le navigateur et trouve la météo de demain »
+- « Range mes photos par mois »
+- « Baisse le son et la lumière »
+
+Il voit l'écran, touche, écrit, ouvre et ferme les applis, et se sert du terminal avec tous les droits du deck. Claude Code contrôle ou te demande
+les actions risquées. Tu l'arrêtes à tout moment avec **ESC**.
+
+**Téléphone.** Ta ligne doit déjà marcher (partie 5). Claude compose, et c'est **toi qui parles**, avec ton casque. Un panneau montre le nom et le numéro :
+touche **Appeler** ou **Annuler**. Pour qu'il appelle sans ton doigt : Réglages, **Claude**. L'appel part alors après 5 secondes. Les urgences, les numéros
+surtaxés, l'étranger et les codes avec * ou # attendent toujours ton doigt.
+
+**Attention :** les photos de l'écran partent chez Anthropic pour être lues. Ferme ce que tu ne veux pas montrer. Une page web peut aussi essayer de piéger
+Claude avec de fausses consignes : garde un œil sur ce qu'il fait.
+
+La commande derrière tout ça s'appelle `cyber-mains` ; tape-la dans le terminal pour voir ce qu'elle sait faire.
+
 ## Écran à l'envers ou noir ?
 
 - À l'envers : Réglages → Écran → Paysage inversé.
@@ -103,3 +125,4 @@ Villes : GeoNames (CC BY 4.0) et Natural Earth (domaine public).
 `build/1-base.sh`, `build/2-configure.sh`, `build/3-image.sh` (Linux, root, qemu-user-static, mtools, jq).
 `build/slim.sh` (appelé par l'étape 2) allège l'image ; `build/add-packages.sh` ajoute les paquets manquants sans tout refaire ; `build/qemu-test.sh` démarre l'image dans un émulateur.
 `tests/alerte_*.py` : essais du mode alerte (messagerie, calcul du soleil et de la lune, fenêtre avec `xvfb-run`).
+`tests/mains.py` : essais des « mains » de Claude et des demandes d'appel.

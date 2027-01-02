@@ -57,6 +57,7 @@ class Settings(AppWindow):
         self.page("clavier", "Clavier", self.keyboard())
         self.page("son", "Son", self.sound())
         self.page("compte", "Sécurité", self.security())
+        self.page("claude", "Claude", self.claude())
         self.page("region", "Région", self.region())
         self.page("infos", "À propos", self.about())
 
@@ -164,6 +165,18 @@ class Settings(AppWindow):
                    box(False, 0, button("Changer", change, "primary")), msg,
                    label("Accès à distance (SSH)", "h2"), ssh, smsg,
                    label("Impossible à activer tant que le mot de passe d'usine n'est pas changé.", "dim", wrap=True))
+
+    def claude(self):
+        sw = Gtk.Switch(active=self.s["claude_appelle"], halign=Gtk.Align.START)
+        sw.connect("notify::active", lambda w, _p: save_settings(claude_appelle=w.get_active()))
+        return box(True, 14, label("Claude", "h1"),
+                   label("Dans CLAUDE CODE, écris ce que tu veux : « appelle Maman », « ouvre YouTube », « range mes photos ». "
+                         "Il voit l'écran, touche, écrit, ouvre les applis et se sert du terminal.", wrap=True),
+                   box(False, 0, button("Ouvrir Claude Code", lambda: spawn(["foot", "--app-id=cyber-code", "-e", "cyber", "code"]), "primary")),
+                   label("Appeler sans attendre mon doigt", "h2"), sw,
+                   label("Éteint : tu touches « Appeler » à chaque fois. Allumé : l'appel part après 5 secondes, avec un bouton Annuler. "
+                         "Les urgences, les numéros surtaxés et l'étranger attendent toujours ton doigt.", "dim", wrap=True),
+                   label("La photo de l'écran part chez Anthropic pour que Claude la lise. Ferme ce que tu ne veux pas montrer.", "warn", wrap=True))
 
     def region(self):
         tz = run(["timedatectl", "show", "-p", "Timezone", "--value"], 5)[1] or "Europe/Paris"

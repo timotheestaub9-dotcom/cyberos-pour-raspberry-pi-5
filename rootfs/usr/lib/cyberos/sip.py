@@ -69,6 +69,11 @@ def meme(a, b):
     return bool(a) and (a == b or (min(len(a), len(b)) >= 9 and a[-9:] == b[-9:]))
 
 
+def ordinaire(n):
+    """Vrai pour un fixe ou un mobile du pays. Faux pour tout le reste : urgences, numéros surtaxés, étranger, codes * et #."""
+    return bool(re.fullmatch(r"0(?!8|90)[1-9]\d{7,8}", n or ""))
+
+
 # --- ligne ------------------------------------------------------------------------------
 
 

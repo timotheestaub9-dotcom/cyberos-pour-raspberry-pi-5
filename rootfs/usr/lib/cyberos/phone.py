@@ -2,6 +2,7 @@
 """Téléphone : clavier d'appel, journal, contacts, réglage de la ligne. Reste en veille pour sonner."""
 import datetime as dt
 import fcntl
+import json
 import os
 import re
 import socket
@@ -153,6 +154,53 @@ class Phone(AppWindow):
             self.maj()
         elif ordre == "montrer":
             self.montrer()
+        # le reste vient de « cyber-mains » (Claude) et attend une réponse
+        elif ordre == "etat":
+            a = self.ligne.appel
+            return json.dumps({"ligne": self.ligne.etat, "message": self.ligne.msg, "attente": bool(self.volet), "info": self.info, "appel": a and {
+                "sens": a["sens"], "numero": a["num"], "nom": self.nom(a["num"], a["nom"]), "etat": a["etat"],
+                "secondes": int(time.monotonic() - a["debut"]) if a["debut"] else 0}}, ensure_ascii=False)
+        elif ordre == "claude":
+            return self.claude(arg)
+        elif ordre == "raccrocher" and self.ligne.appel:
+            self.fermer_volet()
+            self.ligne.raccrocher()
+            return "ok"
+        elif ordre == "touches" and self.occupe:
+            for c in re.sub(r"[^0-9*#]", "", arg):
+                self.touche(c)
+            return "ok"
+        return ""
+
+    def claude(self, num):
+        """Claude demande un appel : il s'affiche, et le doigt décide. Sans doigt (réglage) : 5 s pour annuler."""
+        n = sip.numero(num)
+        if self.ligne.etat != "ok" or self.ligne.appel or self.volet or not n:
+            return self.ligne.msg or "Aucune ligne réglée." if self.ligne.etat != "ok" else "Numéro illisible." if not n else "Un appel est déjà en cours ou affiché."
+        seul = load_settings()["claude_appelle"] and sip.ordinaire(n)
+        reste = [5 if seul else 60]
+        nom, temps = self.nom(n), label("", "dim", x=0.5)
+
+        def oui():
+            self.fermer_volet()
+            self.montrer("appel")
+            self.appeler(n)
+        self._volet(label("Claude veut appeler", "dim", x=0.5), label(nom or sip.joli(n), "num", x=0.5), label(sip.joli(n) if nom else "", "dim", x=0.5), temps,
+                    self._boutons(button("Annuler", self.fermer_volet, "rouge"), button("Appeler", oui, "vert", icon="appel")))
+        v = self.volet
+
+        def tic():
+            if self.volet is not v:
+                return False
+            temps.set_text(f"Appel dans {reste[0]} s" if seul else "")
+            if reste[0] <= 0:
+                oui() if seul else self.fermer_volet()
+                return False
+            reste[0] -= 1
+            return True
+        if tic():
+            GLib.timeout_add_seconds(1, tic)
+        return "seul" if seul else "doigt"
 
     # --- page d'appel -------------------------------------------------------------------
     def appel_ui(self):
@@ -618,7 +666,7 @@ def ecouter(app):
         with c:
             c.settimeout(1)
             try:
-                app.recevoir(c.recv(200).decode(errors="replace"))
+                c.sendall((app.recevoir(c.recv(200).decode(errors="replace")) or "").encode())
             except OSError:
                 pass
         return True
